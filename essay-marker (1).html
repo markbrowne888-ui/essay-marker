@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Essay & Paragraph Marker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f7f3ee;
+    --cream: #ede8e0;
+    --accent: #8b3a2a;
+    --accent-light: #c4614f;
+    --muted: #6b6560;
+    --border: #d0c8be;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2rem 2.5rem 1.8rem;
+    border-bottom: 3px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 40%;
+    background: repeating-linear-gradient(
+      -45deg, transparent, transparent 8px,
+      rgba(255,255,255,0.015) 8px, rgba(255,255,255,0.015) 16px
+    );
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    position: relative;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    color: rgba(247,243,238,0.6);
+    margin-top: 0.3rem;
+    font-style: italic;
+    position: relative;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .panel-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+  }
+
+  .step-num {
+    background: var(--accent);
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .panel-body { padding: 1.25rem; }
+
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.85rem 1rem;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--ink);
+    background: var(--paper);
+    resize: vertical;
+    line-height: 1.65;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); font-style: italic; }
+
+  .row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .field label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-family: 'Playfair Display', serif;
+  }
+
+  input[type="number"], input[type="text"] {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.6rem 0.85rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100px;
+  }
+
+  input[type="text"] { width: 260px; }
+  input:focus { border-color: var(--accent); }
+
+  select {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.6rem 0.85rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    width: 180px;
+  }
+
+  .mode-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 0.6rem 1rem;
+    border: none;
+    background: var(--paper);
+    color: var(--muted);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    text-align: center;
+  }
+
+  .mode-btn.active { background: var(--accent); color: white; }
+  .mode-btn:not(.active):hover { background: var(--cream); color: var(--ink); }
+
+  .upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 2px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--paper);
+    position: relative;
+  }
+
+  .upload-area:hover, .upload-area.dragover {
+    border-color: var(--accent);
+    background: #fdf8f5;
+  }
+
+  .upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon { font-size: 2.2rem; margin-bottom: 0.6rem; display: block; }
+  .upload-text { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.3rem; }
+  .upload-sub { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+  .multi-preview { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+
+  .preview-thumb { position: relative; display: inline-block; }
+
+  .preview-thumb img {
+    width: 120px; height: 90px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    display: block;
+  }
+
+  .remove-img-btn {
+    position: absolute;
+    top: 0.25rem; right: 0.25rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .page-count { font-size: 0.8rem; color: var(--muted); font-style: italic; margin-top: 0.5rem; }
+
+  .mark-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 2px;
+    padding: 0.75rem 2rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+
+  .mark-btn:hover { background: var(--accent-light); }
+  .mark-btn:active { transform: scale(0.99); }
+  .mark-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+
+  .loading span { display: inline-block; animation: pulse 1.4s ease-in-out infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  #results { display: none; }
+
+  .result-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; }
+  .result-student { font-size: 0.82rem; color: rgba(247,243,238,0.65); font-style: italic; margin-top: 0.15rem; }
+
+  .score-badge {
+    background: var(--accent);
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .criteria-grid { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+
+  .criterion-card {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .criterion-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1rem;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+
+  .criterion-name { font-family: 'Playfair Display', serif; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+  .criterion-score { font-family: 'Playfair Display', serif; font-size: 0.88rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+
+  .score-bar-wrap { height: 4px; background: var(--border); }
+  .score-bar { height: 100%; background: var(--accent); transition: width 0.6s ease; }
+
+  .criterion-feedback { padding: 0.75rem 1rem; font-size: 0.88rem; line-height: 1.65; color: #333; }
+
+  .overall-comment {
+    margin: 0 1.25rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1rem 1.1rem;
+    background: #fafaf8;
+  }
+
+  .overall-label { font-family: 'Playfair Display', serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 0.5rem; }
+  .overall-text { font-size: 0.9rem; line-height: 1.7; color: var(--ink); font-style: italic; }
+
+  .error-msg {
+    background: #fff0ee;
+    border: 1px solid #f0b8b0;
+    color: #8b1a0a;
+    padding: 0.85rem 1rem;
+    border-radius: 2px;
+    font-size: 0.88rem;
+    margin-top: 1rem;
+    display: none;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 2px;
+    padding: 0.5rem 1.2rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    margin: 0 1.25rem 1.25rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 600px) {
+    header { padding: 1.5rem; }
+    header h1 { font-size: 1.4rem; }
+    input[type="text"], select { width: 100%; }
+    .row { flex-direction: column; align-items: stretch; }
+    input[type="number"] { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Essay &amp; Paragraph Marker</h1>
+  <p>Works with typed text or photos of handwritten assignments</p>
+</header>
+
+<div class="container">
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-num">1</div>
+      <span class="panel-label">Assignment Details</span>
+    </div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="field">
+          <label>Student Name (optional)</label>
+          <input type="text" id="studentName" placeholder="e.g. Sokha Chan">
+        </div>
+        <div class="field">
+          <label>Total Points</label>
+          <input type="number" id="totalPoints" value="20" min="1" max="100">
+        </div>
+        <div class="field">
+          <label>Writing Type</label>
+          <select id="writingType">
+            <option value="paragraph">Single Paragraph</option>
+            <option value="essay" selected>Multi-paragraph Essay</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-num">2</div>
+      <span class="panel-label">Marking Rubric</span>
+    </div>
+    <div class="panel-body">
+      <textarea id="rubric" rows="6" placeholder="Paste your rubric here in any format. For example:
+
+• Content & Ideas (8 pts): Does the student address the topic clearly with relevant supporting details?
+• Organization (6 pts): Clear introduction, body, and conclusion with logical flow?
+• Language Use (6 pts): Grammar, vocabulary, and sentence structure appropriate for level?"></textarea>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-num">3</div>
+      <span class="panel-label">Student Writing</span>
+    </div>
+    <div class="panel-body">
+
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btnText" onclick="setMode('text')">✏️&nbsp; Typed / Pasted Text</button>
+        <button class="mode-btn" id="btnImage" onclick="setMode('image')">📷&nbsp; Photo of Handwriting</button>
+      </div>
+
+      <div id="textInputArea">
+        <textarea id="studentText" rows="10" placeholder="Paste the student's paragraph or essay here..."></textarea>
+      </div>
+
+      <div id="imageInputArea" style="display:none;">
+        <div class="upload-area" id="uploadArea">
+          <input type="file" id="imageInput" accept="image/*" multiple onchange="handleImages(this.files)">
+          <span class="upload-icon">📄</span>
+          <div class="upload-text">Tap to choose photo(s), or drag and drop</div>
+          <div class="upload-sub">Upload multiple pages if needed · JPG, PNG, HEIC accepted</div>
+        </div>
+        <div class="multi-preview" id="multiPreview"></div>
+        <div class="page-count" id="pageCount"></div>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+      <button class="mark-btn" id="markBtn" onclick="markEssay()">Mark This Writing</button>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <span id="loadingText">Marking in progress…</span>
+  </div>
+
+  <div class="panel" id="results">
+    <div class="result-header">
+      <div>
+        <div class="result-title" id="resultTitle">Marking Results</div>
+        <div class="result-student" id="resultStudent"></div>
+      </div>
+      <div class="score-badge" id="scoreBadge">—</div>
+    </div>
+    <div class="criteria-grid" id="criteriaGrid"></div>
+    <div class="overall-comment" id="overallComment" style="display:none;">
+      <div class="overall-label">Overall Comment</div>
+      <div class="overall-text" id="overallText"></div>
+    </div>
+    <button class="reset-btn" onclick="resetForm()">← Mark another student</button>
+  </div>
+
+</div>
+
+<script>
+  let currentMode = 'text';
+  let uploadedImages = [];
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnText').classList.toggle('active', mode === 'text');
+    document.getElementById('btnImage').classList.toggle('active', mode === 'image');
+    document.getElementById('textInputArea').style.display = mode === 'text' ? 'block' : 'none';
+    document.getElementById('imageInputArea').style.display = mode === 'image' ? 'block' : 'none';
+  }
+
+  function handleImages(files) {
+    if (!files || files.length === 0) return;
+    const promises = Array.from(files).map(file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        resolve({ base64: dataUrl.split(',')[1], mediaType: file.type || 'image/jpeg', name: file.name, dataUrl });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    }));
+    Promise.all(promises).then(results => {
+      uploadedImages = [...uploadedImages, ...results];
+      renderPreviews();
+    });
+  }
+
+  function renderPreviews() {
+    const container = document.getElementById('multiPreview');
+    container.innerHTML = '';
+    uploadedImages.forEach((img, i) => {
+      const thumb = document.createElement('div');
+      thumb.className = 'preview-thumb';
+      thumb.innerHTML = `<img src="${img.dataUrl}" alt="Page ${i+1}"><button class="remove-img-btn" onclick="removeImage(${i})">×</button>`;
+      container.appendChild(thumb);
+    });
+    const count = uploadedImages.length;
+    document.getElementById('pageCount').textContent = count === 0 ? '' : `${count} page${count > 1 ? 's' : ''} uploaded`;
+  }
+
+  function removeImage(index) {
+    uploadedImages.splice(index, 1);
+    renderPreviews();
+    if (uploadedImages.length === 0) document.getElementById('imageInput').value = '';
+  }
+
+  const uploadArea = document.getElementById('uploadArea');
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+  uploadArea.addEventListener('drop', e => { e.preventDefault(); uploadArea.classList.remove('dragover'); handleImages(e.dataTransfer.files); });
+
+  function buildPrompt(rubric, totalPoints, writingType) {
+    return `You are an experienced ESL university writing instructor. Mark the following student ${writingType} using the rubric provided.
+
+RUBRIC:
+${rubric}
+
+TOTAL POINTS AVAILABLE: ${totalPoints}
+
+Respond ONLY with a valid JSON object in this exact format, no preamble, no markdown fences:
+{
+  "totalScore": <number>,
+  "totalPossible": <number>,
+  "criteria": [
+    {
+      "name": "<criterion name>",
+      "score": <number awarded>,
+      "possible": <max points for this criterion>,
+      "feedback": "<1-3 sentences of specific, constructive feedback>"
+    }
+  ],
+  "overallComment": "<2-3 sentence overall comment addressing the student directly, balanced and encouraging>"
+}
+
+Be fair, consistent, and specific. Keep feedback concise but actionable. The student is a Cambodian university student learning academic English.`;
+  }
+
+  async function markEssay() {
+    const rubric = document.getElementById('rubric').value.trim();
+    const studentName = document.getElementById('studentName').value.trim();
+    const totalPoints = document.getElementById('totalPoints').value;
+    const writingType = document.getElementById('writingType').value;
+
+    document.getElementById('errorMsg').style.display = 'none';
+
+    if (!rubric) { showError('Please paste your rubric before marking.'); return; }
+
+    if (currentMode === 'text') {
+      const text = document.getElementById('studentText').value.trim();
+      if (!text) { showError("Please paste the student's writing before marking."); return; }
+      await markWithText(rubric, text, studentName, totalPoints, writingType);
+    } else {
+      if (uploadedImages.length === 0) { showError('Please upload at least one photo of the handwritten assignment.'); return; }
+      await markWithImages(rubric, uploadedImages, studentName, totalPoints, writingType);
+    }
+  }
+
+  async function markWithText(rubric, studentText, studentName, totalPoints, writingType) {
+    setLoading(true, 'Marking in progress — this usually takes 10–20 seconds…');
+    const prompt = buildPrompt(rubric, totalPoints, writingType) + `\n\nSTUDENT WRITING:\n${studentText}`;
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, messages: [{ role: "user", content: prompt }] })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || 'API error');
+      const result = JSON.parse(data.content.map(b => b.text || '').join('').replace(/```json|```/g, '').trim());
+      renderResults(result, studentName, writingType);
+    } catch (err) { showError('Something went wrong: ' + err.message); }
+    finally { setLoading(false); }
+  }
+
+  async function markWithImages(rubric, images, studentName, totalPoints, writingType) {
+    setLoading(true, `Reading handwriting from ${images.length} page${images.length > 1 ? 's' : ''} and marking…`);
+    const promptText = buildPrompt(rubric, totalPoints, writingType) +
+      "\n\nThe student's handwritten writing is shown in the image(s) above. Please read the handwriting carefully and mark accordingly.";
+    const content = [];
+    images.forEach(img => content.push({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } }));
+    content.push({ type: 'text', text: promptText });
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, messages: [{ role: "user", content }] })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || 'API error');
+      const result = JSON.parse(data.content.map(b => b.text || '').join('').replace(/```json|```/g, '').trim());
+      renderResults(result, studentName, writingType);
+    } catch (err) { showError('Something went wrong: ' + err.message); }
+    finally { setLoading(false); }
+  }
+
+  function setLoading(on, msg) {
+    document.getElementById('markBtn').disabled = on;
+    document.getElementById('loading').style.display = on ? 'block' : 'none';
+    if (msg) document.getElementById('loadingText').textContent = msg;
+    if (on) document.getElementById('results').style.display = 'none';
+  }
+
+  function renderResults(result, studentName, writingType) {
+    document.getElementById('resultTitle').textContent = `${writingType === 'paragraph' ? 'Paragraph' : 'Essay'} Marking Results`;
+    document.getElementById('resultStudent').textContent = studentName ? `Student: ${studentName}` : '';
+    document.getElementById('scoreBadge').textContent = `${result.totalScore} / ${result.totalPossible}`;
+
+    const grid = document.getElementById('criteriaGrid');
+    grid.innerHTML = '';
+    result.criteria.forEach((c, i) => {
+      const pct = Math.round((c.score / c.possible) * 100);
+      const card = document.createElement('div');
+      card.className = 'criterion-card';
+      card.style.animationDelay = `${i * 0.08}s`;
+      card.innerHTML = `
+        <div class="criterion-top">
+          <span class="criterion-name">${c.name}</span>
+          <span class="criterion-score">${c.score} / ${c.possible}</span>
+        </div>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:0%" data-pct="${pct}"></div></div>
+        <div class="criterion-feedback">${c.feedback}</div>
+      `;
+      grid.appendChild(card);
+    });
+
+    setTimeout(() => { document.querySelectorAll('.score-bar').forEach(b => { b.style.width = b.dataset.pct + '%'; }); }, 100);
+
+    if (result.overallComment) {
+      document.getElementById('overallText').textContent = result.overallComment;
+      document.getElementById('overallComment').style.display = 'block';
+    }
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function resetForm() {
+    document.getElementById('studentName').value = '';
+    document.getElementById('studentText').value = '';
+    uploadedImages = [];
+    renderPreviews();
+    document.getElementById('imageInput').value = '';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('errorMsg').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
